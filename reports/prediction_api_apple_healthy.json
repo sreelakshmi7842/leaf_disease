@@ -1,0 +1,23 @@
+{
+    "predicted_class": "Apple___healthy",
+    "confidence": 0.9999160766601562,
+    "is_diseased": false,
+    "probabilities": {
+        "Apple___Apple_scab": 2.6039802847485696e-18,
+        "Apple___Black_rot": 5.478054987406722e-08,
+        "Apple___Cedar_apple_rust": 3.6432483519989685e-18,
+        "Apple___healthy": 0.9999160766601562,
+        "Pepper_Bacterial_spot": 6.0721108141592595e-09,
+        "Pepper_healthy": 1.6006001715140883e-06,
+        "Tomato___Bacterial_spot": 1.6596774410522486e-13,
+        "Tomato___Early_blight": 5.391564278367511e-11,
+        "Tomato___healthy": 5.76942515254854e-20,
+        "Tomato___Late_blight": 5.4251475376076996e-05,
+        "Tomato___Leaf_Mold": 1.4426049244065098e-09,
+        "Tomato___Septoria_leaf_spot": 1.0045035914174605e-08,
+        "Tomato___Spider_mites Two-spotted_spider_mite": 1.5468143828911707e-05,
+        "Tomato___Target_Spot": 1.254061317013111e-05,
+        "Tomato___Tomato_mosaic_virus": 4.251034471982886e-23,
+        "Tomato___Tomato_Yellow_Leaf_Curl_Virus": 1.6709703842821e-08
+    }
+}

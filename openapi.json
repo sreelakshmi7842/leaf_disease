@@ -1,0 +1,288 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Zelbytes Leaf Disease API",
+    "description": "Autonomous quality inspection \u2014 visual disease detection",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System Status"
+        ],
+        "summary": "Retrieve Service Vital Status",
+        "description": "Check the server availability and confirm if the deep learning model weights file is successfully cached in the system memory.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/predict": {
+      "post": {
+        "tags": [
+          "Inference Model"
+        ],
+        "summary": "Detect Crop Leaf Disease status",
+        "description": "Accepts an uploaded leaf image file (support JPEG/PNG up to 5MB), resizes it down to a 1024px coordinate envelope if oversized, processes it through PyTorch, and returns classification tags plus disease mapping collapse flags.",
+        "operationId": "predict_endpoint_predict_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_predict_endpoint_predict_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PredictionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid image payload or could not decode image format.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload exceeds maximum 5MB size limit.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media format (Supported: image/jpeg and image/png only).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Inference engine is offline: neural weights failed load at server start.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Body_predict_endpoint_predict_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_predict_endpoint_predict_post"
+      },
+      "ErrorResponse": {
+        "properties": {
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Human-readable detail/cause of the encountered API exception.",
+            "examples": [
+              "Payload Too Large: image exceeds the maximum 5MB limit."
+            ]
+          },
+          "error_code": {
+            "type": "string",
+            "title": "Error Code",
+            "description": "Unique string matching predefined internal system error tags.",
+            "examples": [
+              "PAYLOAD_TOO_LARGE"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "detail",
+          "error_code"
+        ],
+        "title": "ErrorResponse"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "The general status of the service API. Should be 'ok'.",
+            "examples": [
+              "ok"
+            ]
+          },
+          "model_loaded": {
+            "type": "boolean",
+            "title": "Model Loaded",
+            "description": "Boolean indicating whether the PyTorch model checkpoint was successfully loaded into memory at startup.",
+            "examples": [
+              true
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "model_loaded"
+        ],
+        "title": "HealthResponse"
+      },
+      "PredictionResponse": {
+        "properties": {
+          "predicted_class": {
+            "type": "string",
+            "title": "Predicted Class",
+            "description": "The predicted class name of the leaf sample disease or healthy state.",
+            "examples": [
+              "tomato___early_blight"
+            ]
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence",
+            "description": "Softmax probability confidence score (boundary range between 0.0 and 1.0).",
+            "examples": [
+              0.948
+            ]
+          },
+          "is_diseased": {
+            "type": "boolean",
+            "title": "Is Diseased",
+            "description": "Derived classification flag based on whether the total healthy probability is below (1.0 - DISEASE_THRESHOLD).",
+            "examples": [
+              true
+            ]
+          },
+          "probabilities": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "type": "object",
+            "title": "Probabilities",
+            "description": "The full probability mapping dictionary matching every classified class to its softmax score value.",
+            "examples": [
+              {
+                "apple___healthy": 0.04,
+                "tomato___early_blight": 0.948,
+                "tomato___healthy": 0.012
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "predicted_class",
+          "confidence",
+          "is_diseased",
+          "probabilities"
+        ],
+        "title": "PredictionResponse"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      }
+    }
+  }
+}
